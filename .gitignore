@@ -1,0 +1,7 @@
+zippto.duckdb
+zippto.duckdb.wal
+__pycache__/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+data/raw/*.csv
+data/raw/*.json

@@ -1,0 +1,10 @@
+step,issue,rows_affected,rows_after,fix
+0,Raw orders file,,340249,"Loaded as text, nothing changed"
+1,"Test orders (is_test=True, customer C_TEST_QA, GMV 1)",917,339332,Removed
+2,"Non-standard city spellings (Bombay, BLR, Bangalore, Gurgaon, Hyd, lower case, trailing space)",102084,339332,Mapped to Bengaluru / Mumbai / Gurugram / Hyderabad (store city agrees on 100% of rows)
+3,"Timestamps in UTC (source_system = legacy_pos, ISO ""Z"" format) mixed with IST (app)",101970,339332,Converted UTC to IST (+5:30); all hours below are IST
+4,Exact duplicate rows,1127,338205,Dropped
+5,"Same order, same system, only city spelling differs",1015,337190,Kept one row per order per system
+6,Same order in both app and legacy_pos (timestamps match exactly after UTC->IST),1543,335647,"Kept app copy, one row per order_id"
+7,Refunds stored as separate negative-GMV rows dated at refund time,10005,325642,Joined back to the original order as refund_amount; refund rows removed
+8,"Cancelled orders (no delivery, no revenue)",8661,316981,"Kept in table for cancel-rate, excluded from GMV / margin / AOV"

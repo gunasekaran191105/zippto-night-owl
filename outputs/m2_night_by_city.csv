@@ -1,0 +1,5 @@
+city,night_orders,net_rev,rider_pack,cm_before_store_cost,store_cost,cm_per_order,cm_8wk_lakh,orders_per_store_night,breakeven_orders_per_store_night
+Bengaluru,10070,111.5,65.0,46.5,51.2,-4.7,-0.47,45.0,49.5
+Mumbai,8973,110.1,65.0,45.1,57.4,-12.3,-1.11,40.1,51.0
+Gurugram,5239,109.9,65.0,44.9,98.3,-53.5,-2.8,23.4,51.3
+Hyderabad,5061,112.1,65.0,47.1,101.8,-54.7,-2.77,22.6,48.8

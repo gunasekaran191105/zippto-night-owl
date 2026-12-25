@@ -1,0 +1,9 @@
+city,experiment_group,orders,fee,cm_before_store,cm_per_order
+Bengaluru,control,4731,25.0,58.8,7.6
+Bengaluru,free_delivery,5339,0.0,35.5,-15.6
+Gurugram,control,2385,25.0,58.1,-40.2
+Gurugram,free_delivery,2854,0.0,33.8,-64.6
+Hyderabad,control,2406,25.0,61.1,-40.4
+Hyderabad,free_delivery,2655,0.0,34.5,-67.6
+Mumbai,control,4067,25.0,59.0,1.3
+Mumbai,free_delivery,4906,0.0,33.6,-23.7

@@ -1,0 +1,15 @@
+duckdb>=1.1
+pandas>=2.2
+pyarrow>=15
+numpy
+scipy
+statsmodels
+matplotlib
+plotly>=5.20
+streamlit>=1.40
+anthropic>=0.60
+nbformat
+nbconvert
+ipykernel
+markdown
+weasyprint
