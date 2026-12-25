@@ -12,7 +12,7 @@ India AI Open, Round 2 (Data Analyst, Gen AI). Zippto started 00:00–04:00 deli
 | M3 the 12 questions | [`sql/03_business_questions.sql`](sql/03_business_questions.sql) |
 | M4 experiment (user-level table + stats) | [`sql/04_experiment.sql`](sql/04_experiment.sql), notebook |
 | End-to-end notebook (runs all SQL, stats, charts, bonus) | [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) |
-| M5 dashboard (Streamlit) | [`dashboard/app.py`](dashboard/app.py) |
+| M5 live dashboard | [zippto-night-owl-guna.streamlit.app](https://zippto-night-owl-guna.streamlit.app) (code: [`dashboard/app.py`](dashboard/app.py)) |
 | Result tables as CSV | [`outputs/`](outputs/) |
 
 ## Dashboard tabs

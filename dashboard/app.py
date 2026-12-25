@@ -30,6 +30,20 @@ def load():
     return o, c
 
 
+AXIS_NAMES = {"week_start": "Week starting", "orders": "Orders", "margin": "₹ per order", "hour_band": "Hour band",
+              "per_1000_customers": "Night orders per 1,000 customers", "experiment_group": "Experiment group",
+              "value": "Day orders per customer"}
+
+
+def show(container, fig):
+    """Draw a chart with readable axis names. Drag-to-zoom is off so scrolling on a phone doesn't zoom the chart."""
+    for axis in [*fig.select_xaxes(), *fig.select_yaxes()]:
+        if axis.title.text in AXIS_NAMES:
+            axis.title.text = AXIS_NAMES[axis.title.text]
+    fig.update_layout(dragmode=False)
+    container.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+
 orders, cancelled = load()
 weeks = sorted(orders.week_start.unique())
 
@@ -93,11 +107,11 @@ with tab_trend:
                   title="Orders per week")
     fig.add_vline(x=LAUNCH, line_dash="dot", line_color="gray")
     fig.add_annotation(x=LAUNCH, y=1, yref="paper", text="night launch", showarrow=False, xanchor="left")
-    c1.plotly_chart(fig, width="stretch")
+    show(c1, fig)
     fig = px.line(w, x="week_start", y="margin", color="city", color_discrete_map=CITY_COLORS, markers=True,
                   title="Margin per order (₹)")
     fig.add_hline(y=0, line_color="black", line_width=1)
-    c2.plotly_chart(fig, width="stretch")
+    show(c2, fig)
 
 # ------------------------------------------------------------------ hour band x city
 with tab_band:
@@ -109,7 +123,7 @@ with tab_band:
                  color=b.margin.lt(0).map({True: "Loss", False: "Profit"}),
                  color_discrete_map={"Loss": "#ec4647", "Profit": "#257de0"})
     fig.update_layout(showlegend=False)
-    c1.plotly_chart(fig, width="stretch")
+    show(c1, fig)
     hm = d.pivot_table(index="hour_band", columns="city", values="contribution_margin", aggfunc="mean").round(1)
     c2.markdown("**Margin per order: hour band × city (₹)**")
     c2.dataframe(hm.style.background_gradient(cmap="RdBu", vmin=-60, vmax=60).format("{:.1f}"), width="stretch")
@@ -132,14 +146,14 @@ with tab_exp:
         c1, c2 = st.columns(2)
         fig = px.line(e, x="week_start", y="per_1000_customers", color="experiment_group", markers=True,
                       color_discrete_map=GROUP_COLORS, title="Night orders per 1,000 customers per week")
-        c1.plotly_chart(fig, width="stretch")
+        show(c1, fig)
         g = night.groupby("experiment_group").agg(orders=("order_id", "size"), aov=("gmv", "mean"),
                                                   fee=("delivery_fee", "mean"), margin=("contribution_margin", "mean"),
                                                   total_margin=("contribution_margin", "sum")).reset_index()
         fig = px.bar(g, x="experiment_group", y="margin", color="experiment_group", color_discrete_map=GROUP_COLORS,
                      text_auto=".1f", title="Night margin per order (₹)")
         fig.update_layout(showlegend=False)
-        c2.plotly_chart(fig, width="stretch")
+        show(c2, fig)
         st.dataframe(g.round(1), width="stretch", hide_index=True)
     st.markdown("**Full readout (all cities, all customers, 8 weeks; from the notebook, not filtered)**")
     st.dataframe(pd.read_csv(DATA / "m4_experiment_results.csv").round(4), width="stretch", hide_index=True)
@@ -150,7 +164,7 @@ with tab_exp:
     fig.add_hline(y=0, line_color="black", line_width=1)
     fig.update_layout(title="Novelty check: lift in night orders per customer by week since launch (95% CI)",
                       xaxis_title="Week since launch", yaxis_title="% lift")
-    st.plotly_chart(fig, width="stretch")
+    show(st, fig)
 
 # ------------------------------------------------------------------ drill-down
 with tab_drill:
@@ -169,7 +183,7 @@ with tab_drill:
     lvl3 = ds.groupby(["week_start", "hour_band"]).agg(orders=("order_id", "size"),
                                                        margin_per_order=("contribution_margin", "mean")).round(1).reset_index()
     fig = px.bar(lvl3, x="week_start", y="orders", color="hour_band", title=f"{store}: orders per week by hour band")
-    st.plotly_chart(fig, width="stretch")
+    show(st, fig)
     week = st.selectbox("Week", sorted(ds.week_start.dt.date.unique()))
     st.dataframe(ds[ds.week_start.dt.date == week].sort_values("created_ist")
                  [["order_id", "created_ist", "hour_band", "experiment_group", "gmv", "discount", "refund_amount",
@@ -188,7 +202,7 @@ with tab_bonus:
     fig.add_trace(go.Scatter(x=fc.date, y=fc.keep_waiver, name="Forecast: keep free delivery", line_color="#f47230"))
     fig.add_trace(go.Scatter(x=fc.date, y=fc.end_waiver, name="Forecast: end free delivery", line=dict(color="black", dash="dash")))
     fig.update_layout(title="4-week night demand forecast (delivered night orders per day)")
-    st.plotly_chart(fig, width="stretch")
+    show(st, fig)
     c1, c2 = st.columns(2)
     c1.markdown("**Weekly forecast**")
     c1.dataframe(pd.read_csv(DATA / "bonus_forecast_weekly.csv"), width="stretch", hide_index=True)
@@ -202,7 +216,7 @@ with tab_bonus:
                   color_discrete_sequence=["#257de0", "#999999"],
                   title="Do night users order more during the day too? Day orders per customer per week")
     fig.add_vline(x=LAUNCH, line_dash="dot", line_color="gray")
-    st.plotly_chart(fig, width="stretch")
+    show(st, fig)
     st.caption("Other customers are weighted to match night buyers' order counts before launch. The lines stay together "
                "after launch, so night buyers don't order more by day.")
 
@@ -270,4 +284,5 @@ with tab_ask:
                     except Exception as ex:
                         st.error(f"Query failed: {ex}")
 
-st.caption("Source: github repo · notebooks/analysis.ipynb · sql/*.sql")
+st.caption("[Code, SQL and notebook](https://github.com/gunasekaran191105/zippto-night-owl) · "
+           "[Report and CFO memo](https://github.com/gunasekaran191105/zippto-night-owl/blob/main/report/Zippto_Night_Owl_Report.pdf)")
