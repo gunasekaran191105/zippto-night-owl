@@ -60,12 +60,15 @@ with st.expander("Key findings (8 weeks since the 28 Sep night launch)", expande
         "It didn't bring in new night customers or more day orders, and cost ₹7.75 of margin per customer.\n"
         "- **What I'd do:** end free delivery, keep nights in Bengaluru and Mumbai, pause or shrink Gurugram and Hyderabad.")
 
-f1, f2, f3, f4 = st.columns([2, 2, 3, 2])
+f1, f2, f3, f4, f5 = st.columns([3, 3, 2, 2, 3])
 cities = f1.multiselect("City", list(CITY_COLORS), default=list(CITY_COLORS))
 bands = f2.multiselect("Hour band", sorted(orders.hour_band.unique()), default=sorted(orders.hour_band.unique()))
-wk = f3.select_slider("Weeks (Mon start)", options=weeks, value=(weeks[0], weeks[-1]),
-                      format_func=lambda d: pd.Timestamp(d).strftime("%d %b"))
-groups = f4.multiselect("Experiment group", ["control", "free_delivery"], default=["control", "free_delivery"])
+# Dropdowns, not a slider: a slider moves by accident when scrolling on a phone.
+week_label = lambda d: pd.Timestamp(d).strftime("%d %b")
+week_from = f3.selectbox("From week starting", weeks, index=0, format_func=week_label)
+week_to = f4.selectbox("To week starting", weeks, index=len(weeks) - 1, format_func=week_label)
+wk = sorted([week_from, week_to])  # picked in the wrong order: use the same range anyway
+groups = f5.multiselect("Experiment group", ["control", "free_delivery"], default=["control", "free_delivery"])
 
 
 def apply(df):
