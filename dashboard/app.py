@@ -60,20 +60,26 @@ with st.expander("Key findings (8 weeks since the 28 Sep night launch)", expande
         "It didn't bring in new night customers or more day orders, and cost ₹7.75 of margin per customer.\n"
         "- **What I'd do:** end free delivery, keep nights in Bengaluru and Mumbai, pause or shrink Gurugram and Hyderabad.")
 
-f1, f2, f3, f4, f5 = st.columns([3, 3, 2, 2, 3])
+f1, f2, f3 = st.columns(3)
 cities = f1.multiselect("City", list(CITY_COLORS), default=list(CITY_COLORS))
 bands = f2.multiselect("Hour band", sorted(orders.hour_band.unique()), default=sorted(orders.hour_band.unique()))
-# Dropdowns, not a slider: a slider moves by accident when scrolling on a phone.
-week_label = lambda d: pd.Timestamp(d).strftime("%d %b")
-week_from = f3.selectbox("From week starting", weeks, index=0, format_func=week_label)
-week_to = f4.selectbox("To week starting", weeks, index=len(weeks) - 1, format_func=week_label)
-wk = sorted([week_from, week_to])  # picked in the wrong order: use the same range anyway
-groups = f5.multiselect("Experiment group", ["control", "free_delivery"], default=["control", "free_delivery"])
+groups = f3.multiselect("Experiment group", ["control", "free_delivery"], default=["control", "free_delivery"])
+
+# Tap-only week filter: nothing to drag or type, so it can't change while scrolling on a phone.
+WEEK_SETS = {"All 16 weeks": weeks, "Before night launch": [w for w in weeks if w < LAUNCH],
+             "Since night launch": [w for w in weeks if w >= LAUNCH], "Last 4 weeks": weeks[-4:]}
+period = st.radio("Weeks", [*WEEK_SETS, "Pick weeks"], horizontal=True)
+if period == "Pick weeks":
+    picked = st.pills("Tap the weeks you want (each starts on a Monday). With none tapped, all 16 are shown.", weeks,
+                      selection_mode="multi", format_func=lambda d: pd.Timestamp(d).strftime("%d %b"))
+    week_list = picked or weeks
+else:
+    week_list = WEEK_SETS[period]
 
 
 def apply(df):
     return df[df.city.isin(cities) & df.hour_band.isin(bands) & df.experiment_group.isin(groups)
-              & df.week_start.between(pd.Timestamp(wk[0]), pd.Timestamp(wk[1]))]
+              & df.week_start.isin(week_list)]
 
 
 d = apply(orders)
